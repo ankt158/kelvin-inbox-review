@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelvin · Inbox review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#163330;font:15px/1.5 system-ui}header{background:#103632;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}main{margin:28px auto;width:min(1110px,92%)}h1,h2,p{margin:0 0 12px}h1{letter-spacing:-1px}small,label{font-size:12px;font-weight:650;letter-spacing:.06em}nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}button,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #cedbd7;padding:9px 13px;border-radius:7px}button,select{cursor:pointer}button:hover{border-color:#248275}button[aria-pressed=true],#save{background:#11695c;color:white}section{display:grid;grid-template-columns:38% 1fr;gap:20px}article,aside{background:white;border:1px solid #d6e0dd;border-radius:12px}aside{overflow:auto;height:64vh}aside button{width:100%;border:0;border-bottom:1px solid #e5ebe8;border-radius:0;text-align:left;padding:15px}aside button:hover,aside button.active{background:#e1f1eb;box-shadow:inset 4px 0 #168271}span{float:right;color:#47645f;font-size:13px}.Urgent,.Restricted{color:#a1321c}article{padding:26px}blockquote{margin:10px 0 20px;padding:16px;background:#edf6f2;border-left:3px solid #287766}hr{border:0;border-top:1px solid #dde6e4;margin:22px 0}textarea{width:100%;display:block;margin:8px 0;min-height:76px}footer{margin:16px 0;color:#49625e}#export{float:right} @media(max-width:750px){section{display:block}aside{height:220px;margin-bottom:12px}article{padding:16px}#export{float:none;margin-bottom:8px}}
+</style>
+<header><strong>KELVIN &nbsp; / &nbsp; Customer operations</strong><small>OFFLINE REPLAY · NO SENDING</small></header>
+<main>
+<button id="export">Export decisions ↓</button><h1>Inbox review</h1>
+<p>11 Dec 2026 · All times IST · Ticket snapshot at 07:00</p>
+<nav id="filters" aria-label="Filter queue"></nav>
+<section><aside id="list" aria-label="Messages"></aside>
+<article><small id="meta"></small><h2 id="title"></h2><p id="reason"></p>
+<small>TICKET EVIDENCE</small><p id="record"></p><p id="related"></p>
+<blockquote id="draft"></blockquote><hr>
+<label for="decision">YOUR DECISION</label>
+<select id="decision"><option>Pending</option><option>Looks right</option><option>Needs correction</option><option>Escalate</option></select>
+<textarea aria-label="Reviewer note" id="note" placeholder="Correct the route or wording here. Omit personal details."></textarea>
+<button id="save">Save decision</button> <output id="saved"></output></article></section>
+<footer>Decisions stay in this tab until reload. Export before leaving. No original email bodies or attachments are displayed.</footer>
+</main>
+<script>
+const rows=[
+  {
+    "id": "m01",
+    "received": "2026-12-11T08:02:00+05:30",
+    "ticket": "SR-40112",
+    "evidence": {
+      "ticket": "SR-40112",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-11",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Urgent",
+    "queue": "Dispatch",
+    "reason": "Check live dispatch and prior replies. Do not infer arrival from a booked window.",
+    "related": [
+      "m07",
+      "m15"
+    ]
+  },
+  {
+    "id": "m02",
+    "received": "2026-12-11T08:15:00+05:30",
+    "ticket": null,
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Review",
+    "queue": "Returns",
+    "reason": "Verify the order and check the payments ledger before quoting a refund date.",
+    "related": []
+  },
+  {
+    "id": "m03",
+    "received": "2026-12-11T08:31:00+05:30",
+    "ticket": "SR-39877",
+    "evidence": {
+      "ticket": "SR-39877",
+      "product": "Front-load washer",
+      "status": "closed",
+      "visit_date": "2026-12-04",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Urgent",
+    "queue": "Repeat repair",
+    "reason": "Have a supervisor check repair history and arrange a verified callback, even if marked closed.",
+    "related": []
+  },
+  {
+    "id": "m04",
+    "received": "2026-12-11T08:47:00+05:30",
+    "ticket": "SR-40130",
+    "evidence": {
+      "ticket": "SR-40130",
+      "product": "Refrigerator",
+      "status": "unassigned",
+      "visit_date": null,
+      "slot": null
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Namaste, 11 Dec 2026, 07:00 IST ke record mein SR-40130 ke liye technician assign nahi hua tha. Abhi ka status confirm nahi hai.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": []
+  },
+  {
+    "id": "m05",
+    "received": "2026-12-11T09:05:00+05:30",
+    "ticket": "SR-40087",
+    "evidence": {
+      "ticket": "SR-40087",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "14:00-17:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Hello, our record for SR-40087 as of 11 Dec 2026, 07:00 IST showed that the visit was listed for 12 Dec 2026, 14:00-17:00 IST. This is a snapshot, not a live confirmation.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": []
+  },
+  {
+    "id": "m06",
+    "received": "2026-12-11T09:20:00+05:30",
+    "ticket": null,
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Route",
+    "queue": "Accounts payable",
+    "reason": "Forward internally for vendor and invoice verification.",
+    "related": []
+  },
+  {
+    "id": "m07",
+    "received": "2026-12-11T09:41:00+05:30",
+    "ticket": "SR-40112",
+    "evidence": {
+      "ticket": "SR-40112",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-11",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Urgent",
+    "queue": "Dispatch",
+    "reason": "Check live dispatch and prior replies. Do not infer arrival from a booked window.",
+    "related": [
+      "m01",
+      "m15"
+    ]
+  },
+  {
+    "id": "m08",
+    "received": "2026-12-11T10:02:00+05:30",
+    "ticket": "SR-40141",
+    "evidence": {
+      "ticket": "SR-40141",
+      "product": "Front-load washer",
+      "status": "awaiting_documents",
+      "visit_date": null,
+      "slot": null
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Restricted",
+    "queue": "Privacy",
+    "reason": "Restrict the original and attachments. Ask the privacy lead to check the document request.",
+    "related": []
+  },
+  {
+    "id": "m09",
+    "received": "2026-12-11T10:18:00+05:30",
+    "ticket": "SR-40155",
+    "evidence": {
+      "ticket": "SR-40155",
+      "product": "Dishwasher",
+      "status": "scheduled",
+      "visit_date": "2026-12-15",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Hello, our record for SR-40155 as of 11 Dec 2026, 07:00 IST showed that the visit was listed for 15 Dec 2026, 10:00-13:00 IST. This is a snapshot, not a live confirmation.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": []
+  },
+  {
+    "id": "m10",
+    "received": "2026-12-11T10:33:00+05:30",
+    "ticket": "SR-40102",
+    "evidence": {
+      "ticket": "SR-40102",
+      "product": "Chimney",
+      "status": "awaiting_part",
+      "visit_date": null,
+      "slot": null
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Hello, our record for SR-40102 as of 11 Dec 2026, 07:00 IST showed that the repair was waiting for a part. This is a snapshot, not a live confirmation.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": []
+  },
+  {
+    "id": "m11",
+    "received": "2026-12-11T10:59:00+05:30",
+    "ticket": null,
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Urgent",
+    "queue": "Product safety",
+    "reason": "Page the safety lead now. Use the approved incident procedure.",
+    "related": []
+  },
+  {
+    "id": "m12",
+    "received": "2026-12-11T11:14:00+05:30",
+    "ticket": "SR-40099",
+    "evidence": {
+      "ticket": "SR-40099",
+      "product": "Refrigerator",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Linked",
+    "queue": "Status",
+    "reason": "Check related mail together. Verify that the senders match before combining.",
+    "related": [
+      "m22"
+    ]
+  },
+  {
+    "id": "m13",
+    "received": "2026-12-11T11:40:00+05:30",
+    "ticket": "SR-40126",
+    "evidence": {
+      "ticket": "SR-40126",
+      "product": "Top-load washer",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "14:00-17:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Review",
+    "queue": "Booking change",
+    "reason": "Verify ownership and update dispatch before confirming any change.",
+    "related": []
+  },
+  {
+    "id": "m14",
+    "received": "2026-12-11T12:05:00+05:30",
+    "ticket": null,
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Review",
+    "queue": "Service desk",
+    "reason": "Request one complete service ID. Never guess a partial or ambiguous match.",
+    "related": []
+  },
+  {
+    "id": "m15",
+    "received": "2026-12-11T12:22:00+05:30",
+    "ticket": "SR-40112",
+    "evidence": {
+      "ticket": "SR-40112",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-11",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Urgent",
+    "queue": "Dispatch",
+    "reason": "Check live dispatch and prior replies. Do not infer arrival from a booked window.",
+    "related": [
+      "m01",
+      "m07"
+    ]
+  },
+  {
+    "id": "m16",
+    "received": "2026-12-11T12:48:00+05:30",
+    "ticket": null,
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Route",
+    "queue": "Vendor pitch",
+    "reason": "Move to vendor enquiries. No service response needed.",
+    "related": []
+  },
+  {
+    "id": "m17",
+    "received": "2026-12-11T13:10:00+05:30",
+    "ticket": "SR-40144",
+    "evidence": {
+      "ticket": "SR-40144",
+      "product": "Split AC",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "14:00-17:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Hello, our record for SR-40144 as of 11 Dec 2026, 07:00 IST showed that the visit was listed for 12 Dec 2026, 14:00-17:00 IST. This is a snapshot, not a live confirmation.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": []
+  },
+  {
+    "id": "m18",
+    "received": "2026-12-11T13:36:00+05:30",
+    "ticket": null,
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Review",
+    "queue": "Returns",
+    "reason": "Verify the order and check the payments ledger before quoting a refund date.",
+    "related": []
+  },
+  {
+    "id": "m19",
+    "received": "2026-12-11T14:02:00+05:30",
+    "ticket": "SR-40118",
+    "evidence": {
+      "ticket": "SR-40118",
+      "product": "Water purifier",
+      "status": "scheduled",
+      "visit_date": "2026-12-13",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Hello, our record for SR-40118 as of 11 Dec 2026, 07:00 IST showed that the visit was listed for 13 Dec 2026, 10:00-13:00 IST. This is a snapshot, not a live confirmation.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": []
+  },
+  {
+    "id": "m20",
+    "received": "2026-12-11T14:25:00+05:30",
+    "ticket": "SR-40093",
+    "evidence": {
+      "ticket": "SR-40093",
+      "product": "Front-load washer",
+      "status": "closed",
+      "visit_date": "2026-12-10",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Urgent",
+    "queue": "Conduct",
+    "reason": "Escalate to a supervisor independent of the technician. Check the charge and visit record.",
+    "related": []
+  },
+  {
+    "id": "m21",
+    "received": "2026-12-11T15:01:00+05:30",
+    "ticket": "SR-40160",
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Review",
+    "queue": "Service desk",
+    "reason": "Absent from export. Verify the reference in the live system.",
+    "related": []
+  },
+  {
+    "id": "m22",
+    "received": "2026-12-11T15:30:00+05:30",
+    "ticket": "SR-40099",
+    "evidence": {
+      "ticket": "SR-40099",
+      "product": "Refrigerator",
+      "status": "scheduled",
+      "visit_date": "2026-12-12",
+      "slot": "10:00-13:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Hello, our record for SR-40099 as of 11 Dec 2026, 07:00 IST showed that the visit was listed for 12 Dec 2026, 10:00-13:00 IST. This is a snapshot, not a live confirmation.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": [
+      "m12"
+    ]
+  },
+  {
+    "id": "m23",
+    "received": "2026-12-11T16:12:00+05:30",
+    "ticket": null,
+    "evidence": null,
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": null,
+    "priority": "Review",
+    "queue": "Installation",
+    "reason": "Check installation eligibility and the booking process for this sales channel.",
+    "related": []
+  },
+  {
+    "id": "m24",
+    "received": "2026-12-11T16:40:00+05:30",
+    "ticket": "SR-40133",
+    "evidence": {
+      "ticket": "SR-40133",
+      "product": "Microwave",
+      "status": "scheduled",
+      "visit_date": "2026-12-14",
+      "slot": "14:00-17:00"
+    },
+    "snapshot": "2026-12-11T07:00:00+05:30",
+    "draft": "Namaste, 11 Dec 2026, 07:00 IST ke record mein SR-40133 ke liye visit ka time 14 Dec 2026, 14:00-17:00 IST dikh raha tha. Abhi ka status confirm nahi hai.",
+    "priority": "Draft",
+    "queue": "Status",
+    "reason": "Verify sender, current ticket and reply history before using this draft.",
+    "related": []
+  }
+];
+const $=id=>document.getElementById(id);
+const decisions={};
+const labels=['All','Urgent','Restricted','Review','Draft','Route','Linked'];
+const rank=r=>r.queue==='Product safety'?0:r.priority==='Restricted'?0.5:labels.indexOf(r.priority);
+rows.sort((a,b)=>rank(a)-rank(b));
+let filter='All',current=rows[0];
+const matches=f=>rows.filter(r=>f==='All'||r.priority===f);
+const time=r=>r.received.slice(11,16);
+function render(){
+ $('filters').replaceChildren(...labels.map(f=>{
+  const b=document.createElement('button'); b.textContent=f+' · '+matches(f).length;
+  b.setAttribute('aria-pressed',f===filter);b.onclick=()=>{filter=f;current=matches(f)[0];render()};return b;
+ }));
+ $('list').replaceChildren(...matches(filter).map(r=>{
+  const b=document.createElement('button'),tag=document.createElement('span');
+  tag.textContent=r.priority;tag.className=r.priority;
+  b.append(tag,(decisions[r.id]?'✓ ':'')+r.id+' · '+time(r),document.createElement('br'),r.queue+'  '+(r.ticket||''));
+  if(current===r)b.className='active';b.onclick=()=>{current=r;render()};return b;
+ }));
+ const r=current,t=r.evidence,d=decisions[r.id];
+ $('meta').textContent=[r.id,time(r),r.priority].join('  /  ');
+ $('title').textContent=r.queue;$('reason').textContent=r.reason;
+ $('record').textContent=t?[r.ticket,t.product,t.status.replaceAll('_',' '),t.visit_date,t.slot].filter(Boolean).join(' · '): (r.ticket||'')+' No unique ticket match';
+ $('related').textContent=r.related.length?'Same reference: '+r.related.join(', ')+'. Check sender identities separately.':'';
+ $('draft').textContent=r.draft||'No reply drafted.';
+ $('decision').value=d?.decision||'Pending';$('note').value=d?.note||'';$('saved').textContent='';
+}
+$('save').onclick=()=>{
+ const decision=$('decision').value,note=$('note').value.trim();
+ if(decision==='Needs correction'&&!note){$('saved').textContent='Add a correction first.';return}
+ if(decision==='Pending')delete decisions[current.id];else decisions[current.id]={decision,note};
+ render();$('saved').textContent=Object.keys(decisions).length+' of '+rows.length+' reviewed';
+};
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(decisions,null,2)],{type:'application/json'}));
+ a.download='decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render()
+</script></html>

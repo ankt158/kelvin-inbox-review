@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelvin · Inbox review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#163330;font:15px/1.5 system-ui}header{background:#103632;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}main{margin:28px auto;width:min(1110px,92%)}h1,h2,p{margin:0 0 12px}h1{letter-spacing:-1px}small,label{font-size:12px;font-weight:650;letter-spacing:.06em}nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}button,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #cedbd7;padding:9px 13px;border-radius:7px}button,select{cursor:pointer}button:hover{border-color:#248275}button[aria-pressed=true],#save{background:#11695c;color:white}section{display:grid;grid-template-columns:38% 1fr;gap:20px}article,aside{background:white;border:1px solid #d6e0dd;border-radius:12px}aside{overflow:auto;height:64vh}aside button{width:100%;border:0;border-bottom:1px solid #e5ebe8;border-radius:0;text-align:left;padding:15px}aside button:hover,aside button.active{background:#e1f1eb;box-shadow:inset 4px 0 #168271}span{float:right;color:#47645f;font-size:13px}.Urgent,.Restricted{color:#a1321c}article{padding:26px}blockquote{margin:10px 0 20px;padding:16px;background:#edf6f2;border-left:3px solid #287766}hr{border:0;border-top:1px solid #dde6e4;margin:22px 0}textarea{width:100%;display:block;margin:8px 0;min-height:76px}footer{margin:16px 0;color:#49625e}#export{float:right} @media(max-width:750px){section{display:block}aside{height:220px;margin-bottom:12px}article{padding:16px}#export{float:none;margin-bottom:8px}}
+</style>
+<header><strong>KELVIN &nbsp; / &nbsp; Customer operations</strong><small>OFFLINE REPLAY · NO SENDING</small></header>
+<main>
+<button id="export">Export decisions ↓</button><h1>Inbox review</h1>
+<p>11 Dec 2026 · All times IST · Ticket snapshot at 07:00</p>
+<nav id="filters" aria-label="Filter queue"></nav>
+<section><aside id="list" aria-label="Messages"></aside>
+<article><small id="meta"></small><h2 id="title"></h2><p id="reason"></p>
+<small>TICKET EVIDENCE</small><p id="record"></p><p id="related"></p>
+<blockquote id="draft"></blockquote><hr>
+<label for="decision">YOUR DECISION</label>
+<select id="decision"><option>Pending</option><option>Looks right</option><option>Needs correction</option><option>Escalate</option></select>
+<textarea aria-label="Reviewer note" id="note" placeholder="Correct the route or wording here. Omit personal details."></textarea>
+<button id="save">Save decision</button> <output id="saved"></output></article></section>
+<footer>Decisions stay in this tab until reload. Export before leaving. No original email bodies or attachments are displayed.</footer>
+</main>
+<script>
+const rows=/*DATA*/;
+const $=id=>document.getElementById(id);
+const decisions={};
+const labels=['All','Urgent','Restricted','Review','Draft','Route','Linked'];
+const rank=r=>r.queue==='Product safety'?0:r.priority==='Restricted'?0.5:labels.indexOf(r.priority);
+rows.sort((a,b)=>rank(a)-rank(b));
+let filter='All',current=rows[0];
+const matches=f=>rows.filter(r=>f==='All'||r.priority===f);
+const time=r=>r.received.slice(11,16);
+function render(){
+ $('filters').replaceChildren(...labels.map(f=>{
+  const b=document.createElement('button'); b.textContent=f+' · '+matches(f).length;
+  b.setAttribute('aria-pressed',f===filter);b.onclick=()=>{filter=f;current=matches(f)[0];render()};return b;
+ }));
+ $('list').replaceChildren(...matches(filter).map(r=>{
+  const b=document.createElement('button'),tag=document.createElement('span');
+  tag.textContent=r.priority;tag.className=r.priority;
+  b.append(tag,(decisions[r.id]?'✓ ':'')+r.id+' · '+time(r),document.createElement('br'),r.queue+'  '+(r.ticket||''));
+  if(current===r)b.className='active';b.onclick=()=>{current=r;render()};return b;
+ }));
+ const r=current,t=r.evidence,d=decisions[r.id];
+ $('meta').textContent=[r.id,time(r),r.priority].join('  /  ');
+ $('title').textContent=r.queue;$('reason').textContent=r.reason;
+ $('record').textContent=t?[r.ticket,t.product,t.status.replaceAll('_',' '),t.visit_date,t.slot].filter(Boolean).join(' · '): (r.ticket||'')+' No unique ticket match';
+ $('related').textContent=r.related.length?'Same reference: '+r.related.join(', ')+'. Check sender identities separately.':'';
+ $('draft').textContent=r.draft||'No reply drafted.';
+ $('decision').value=d?.decision||'Pending';$('note').value=d?.note||'';$('saved').textContent='';
+}
+$('save').onclick=()=>{
+ const decision=$('decision').value,note=$('note').value.trim();
+ if(decision==='Needs correction'&&!note){$('saved').textContent='Add a correction first.';return}
+ if(decision==='Pending')delete decisions[current.id];else decisions[current.id]={decision,note};
+ render();$('saved').textContent=Object.keys(decisions).length+' of '+rows.length+' reviewed';
+};
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(decisions,null,2)],{type:'application/json'}));
+ a.download='decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render()
+</script></html>
